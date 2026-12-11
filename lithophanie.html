@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lithophanie gestalten · 3D-Druckservice Rostock</title>
 <meta name="description" content="Ihr Foto als Leuchtbild: Foto laden, Form, Größe und Halterung wählen, im Licht ansehen und den Auftrag abschicken.">
-<!-- Kundenversion 1.0 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
+<!-- Kundenversion 1.1 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
      und die Schriften Fira Sans, Archivo Black (SIL OFL 1.1) – Lizenztexte in LIZENZEN.txt.
      Quellcode: github.com/fbw159/Generator_3D-Shop, Ordner quellcode/kunde. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230a2989%22%2F%3E%3Cpath%20d%3D%22M19.6%208.4%2028%205.6v6.4z%22%20fill%3D%22%23ffb44a%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M13.1%2012h5.8l1.7%2014H11.4z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M12.4%2017.6h7.2M11.9%2022h8.2%22%20stroke%3D%22%230a2989%22%20stroke-width%3D%221.7%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%228%22%20width%3D%226%22%20height%3D%223.6%22%20rx%3D%22.6%22%20fill%3D%22%23ffb44a%22%2F%3E%3Cpath%20d%3D%22M12.2%208%2016%205l3.8%203z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2027.2h18%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -119,6 +119,24 @@ textarea.input { height: auto; min-height: 104px; padding: 10px 12px; resize: ve
 .leiste-fuss .was { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
 .leiste-fuss .was b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* Schritt „Ansehen und abschicken“: erst nach der 3D-Ansicht lässt sich der Auftrag abschicken */
+.phase-pruefen .leiste-fuss .was { display: none; }
+.phase-pruefen .leiste-fuss .btn.primary { flex: 1; }
+.zurueck { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 0; border: 0; background: none; color: var(--marine); font-weight: 600; font-size: 14.5px; }
+.zurueck svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.zurueck:hover { text-decoration: underline; text-underline-offset: 3px; }
+.zusammenfassung { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 4px 0 14px; padding: 14px 16px; border-radius: 12px; background: var(--paper); font-size: 14px; }
+.zusammenfassung dt { color: var(--ink-3); }
+.zusammenfassung dd { margin: 0; word-break: break-word; }
+.ansehen-tipp { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; color: var(--ink-2); }
+.ansehen-tipp svg { flex: none; width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: var(--marine); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.buehne-werkzeug { position: absolute; z-index: 20; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+.buehne-werkzeug button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .95); color: var(--ink); box-shadow: 0 2px 8px rgba(22, 32, 42, .14); }
+.buehne-werkzeug button:hover { background: #fff; color: var(--marine); }
+.buehne-werkzeug svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.buehne.dunkel .buehne-werkzeug button { border-color: rgba(255, 255, 255, .3); background: rgba(22, 32, 42, .55); color: #fff; box-shadow: none; }
+.buehne.dunkel .buehne-werkzeug button:hover { background: rgba(22, 32, 42, .8); }
+
 /* Umschalter oben auf der Bühne */
 .umschalter { position: absolute; z-index: 500; top: 14px; left: 50%; transform: translateX(-50%); display: flex; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 10px rgba(22, 32, 42, .16); }
 .umschalter button { height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: none; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
@@ -163,6 +181,8 @@ dialog.fertig::backdrop { background: rgba(22, 32, 42, .55); }
   .leiste-inhalt { overflow: visible; padding: 20px 18px 110px; }
   .leiste-fuss { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(22, 32, 42, .1); }
   .leiste-fuss .btn.big { height: 48px; padding: 0 18px; font-size: 16px; }
+  .buehne-werkzeug { bottom: 52px; right: 10px; }
+  .buehne-werkzeug button { width: 38px; height: 38px; }
   .toast { bottom: 92px; }
 }
 @media (max-width: 600px) {
@@ -206,6 +226,10 @@ dialog.fertig::backdrop { background: rgba(22, 32, 42, .55); }
 .opt .umriss { width: 30px; height: 30px; }
 .drop { position: fixed; inset: 0; z-index: 1900; display: grid; place-items: center; background: rgba(10, 41, 137, .55); color: #fff; font: 400 28px var(--display); pointer-events: none; }
 .halter-farbe { margin-top: 6px; }
+.teelichter { margin: 2px 0 14px; }
+.teelichter .opts { margin-bottom: 0; }
+.teelichter .opt { font-size: 17px; font-weight: 600; }
+.teelichter .opt small { font-size: 11.5px; font-weight: 500; }
 .halter-farbe .sublabel b { font-weight: 600; }
 </style>
 </head>
@@ -216,17 +240,21 @@ dialog.fertig::backdrop { background: rgba(22, 32, 42, .55); }
 </header>
 
 <main class="werkstatt">
-  <section class="buehne dunkel" id="buehne" aria-label="3D-Vorschau der Lithophanie">
+  <section class="buehne dunkel" id="buehne" aria-label="3D-Ansicht der Lithophanie: ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen">
     <div id="view3d"></div>
     <div class="buehne-knoepfe">
       <button type="button" class="licht" id="licht" aria-pressed="true"><span class="birne" aria-hidden="true"></span><span id="licht-text">Licht an</span></button>
       <button type="button" id="vorn">Von vorn</button>
     </div>
+    <div class="buehne-werkzeug" role="group" aria-label="Ansicht">
+      <button type="button" id="zoom-rein" title="Näher heran" aria-label="Näher heran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" id="zoom-raus" title="Weiter weg" aria-label="Weiter weg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    </div>
     <p class="buehne-hinweis hell" id="hinweis"><span class="lang">Ziehen zum Drehen. So leuchtet Ihre Lithophanie mit Licht von hinten.</span><span class="kurz">Ziehen zum Drehen</span></p>
   </section>
 
   <aside class="leiste" aria-label="Gestaltung">
-    <div class="leiste-inhalt">
+    <div class="leiste-inhalt" id="gestalten">
       <h1>Ihre Lithophanie</h1>
       <p class="unter">Ein Foto als Leuchtbild: Wo das Bild hell ist, wird es dünn und lässt viel Licht durch – so erscheint Ihr Motiv.</p>
 
@@ -270,22 +298,36 @@ dialog.fertig::backdrop { background: rgba(22, 32, 42, .55); }
       <section class="step" id="s-halter">
         <h2><span class="no">4</span>Halterung</h2>
         <div class="opts row-opts" id="halter" style="--n:1"></div>
+        <div class="teelichter" id="teelichter" hidden>
+          <div class="sublabel">Anzahl der Teelichter</div>
+          <div class="opts" id="tl-opts" style="--n:4" role="group" aria-label="Anzahl der Teelichter"></div>
+          <p class="hint" id="tl-hint"></p>
+        </div>
         <div class="halter-farbe" id="halter-farbe">
           <div class="sublabel">Farbe der Halterung: <b id="farbe-name"></b></div>
           <div class="swatches" id="farben"></div>
         </div>
       </section>
 
+      <p class="testbetrieb">Wenn alles passt: „Weiter zur 3D-Ansicht“. Dort sehen Sie Ihre Lithophanie im Licht und schicken den Auftrag ab. Ihr Foto wird nur hier in Ihrem Browser verarbeitet.</p>
+    </div>
+
+    <div class="leiste-inhalt" id="pruefen" hidden>
+      <button type="button" class="zurueck" id="zurueck-oben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Zurück zur Gestaltung</button>
+      <h1>Ihre Lithophanie in 3D</h1>
+      <p class="ansehen-tipp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M21 6v6h-6"/></svg><span>So wird Ihre Lithophanie gedruckt. Drehen Sie das Modell, zoomen Sie hinein und schalten Sie das Licht aus und an. Passt alles, schicken Sie den Auftrag ab.</span></p>
+      <dl class="zusammenfassung" id="zusammenfassung"></dl>
       <section class="step" id="s-wunsch">
-        <h2><span class="no">5</span>Ihre Wünsche<small>optional</small></h2>
+        <h2>Ihre Wünsche<small>optional</small></h2>
         <label class="field"><span>Was sollen wir noch beachten? <span class="count" id="wunsch-n"></span></span>
           <textarea class="input" id="wunsch" maxlength="1000" rows="4" placeholder="z. B. „Bitte etwas heller“ oder „Ein Geschenk – bitte ohne Rechnung im Paket“"></textarea></label>
       </section>
-      <p class="testbetrieb">Ihr Foto wird nur hier in Ihrem Browser verarbeitet. Testbetrieb: Aufträge werden noch nicht übertragen, sondern als Datei gespeichert.</p>
+      <p class="testbetrieb">Die Vorschau ist gerechnet, kein Foto – im echten Licht wirkt die Lithophanie je nach Lichtquelle etwas anders. Testbetrieb: Aufträge werden noch nicht übertragen, sondern als Datei gespeichert.</p>
     </div>
     <div class="leiste-fuss">
       <div class="was"><b id="fuss-was"></b><span id="fuss-wo"></span></div>
-      <button class="btn primary big" id="btn-senden" type="button">Auftrag abschicken</button>
+      <button class="btn big" id="btn-zurueck" type="button" hidden>Zurück</button>
+      <button class="btn primary big" id="btn-weiter" type="button">Weiter zur 3D-Ansicht</button>
     </div>
   </aside>
 </main>
@@ -6813,6 +6855,37 @@ three/build/three.module.js:
     }
     return xb > xa ? [xa, xb] : [ix0, ix1];
   }
+  function lightOptions(p0) {
+    const p = normalize(p0);
+    const out = { auto: 0, ok: {}, why: {} };
+    const L = layout(p);
+    const base = { frameT: p.frameT, clearance: p.clearance, lightD: p.lightD };
+    for (let n = 1; n <= 4; n++) {
+      if (p.shape === "flach" && p.holder === "leuchtsockel") {
+        const zone = lightZone(L);
+        if (n === 1) {
+          out.auto = flatLightXs(zone, p.lightD, 0).length;
+          out.len0 = Math.max(p.width, flatBaseLength(L.slotLen, p.width, flatLightXs(zone, p.lightD, 0), p.lightD));
+          out.len = {};
+        }
+        const len = flatBaseLength(L.slotLen, p.width, flatLightXs(zone, p.lightD, n), p.lightD);
+        out.len[n] = len;
+        out.ok[n] = len <= BED - 4;
+        if (!out.ok[n]) out.why[n] = `Der Sockel wäre ${Math.round(len)} mm lang – zu lang für die Druckplatte.`;
+      } else if (p.shape === "bogen" && p.holder === "bogenfuss_licht") {
+        const o = { ...base, R: L.geo.R, alpha: L.geo.alpha };
+        if (n === 1) out.auto = arcLights({ ...o, count: 0 }).pts.length;
+        out.ok[n] = arcLights({ ...o, count: n }).pts.length === n;
+        if (!out.ok[n]) out.why[n] = `Für ${n === 1 ? "ein Teelicht" : n + " Teelichter"} ist der Bogen zu eng.`;
+      } else if (p.shape === "zylinder" && p.holder === "lampensockel") {
+        const o = { ...base, Rin: L.geo.R };
+        if (n === 1) out.auto = lampLights({ ...o, count: 0 }).pts.length;
+        out.ok[n] = lampLights({ ...o, count: n }).pts.length === n;
+        if (!out.ok[n]) out.why[n] = `Für ${n === 1 ? "ein Teelicht" : n + " Teelichter"} ist die Lampe zu schmal (ab Ø ${lampMinDiameter(base, n)} mm).`;
+      } else return null;
+    }
+    return out;
+  }
   function buildHolders(p, L, MF) {
     const parts = [], lights = [], notes = [];
     const common = { frameT: p.frameT, clearance: p.clearance, slotDepth: L.slotDepth, lightD: p.lightD, count: p.lights };
@@ -9083,7 +9156,7 @@ three/build/three.module.js:
 
   // kunde/auftrag.js
   var SHOP = "3D-Druckservice Rostock";
-  var KUNDEN_VERSION = "1.0";
+  var KUNDEN_VERSION = "1.1";
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => Array.from(document.querySelectorAll(s));
   var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -9216,6 +9289,17 @@ three/build/three.module.js:
     if (typeof dlg.showModal === "function") dlg.showModal();
     else dlg.setAttribute("open", "");
   }
+  function renderSummary(el, rows) {
+    el.innerHTML = rows.map(([k, v]) => `<dt>${esc2(k)}</dt><dd>${esc2(v)}</dd>`).join("");
+  }
+  function zoomCamera(camera, controls, f) {
+    const off = camera.position.clone().sub(controls.target);
+    const d = off.length() * f;
+    const min = controls.minDistance || 0, max = Number.isFinite(controls.maxDistance) ? controls.maxDistance : Infinity;
+    off.setLength(Math.max(Math.max(min, 1), Math.min(max, d)));
+    camera.position.copy(controls.target).add(off);
+    controls.update();
+  }
   function bindWishCounter(ta, out) {
     const upd = () => {
       out.textContent = `${ta.value.length} / ${ta.maxLength}`;
@@ -9236,13 +9320,14 @@ three/build/three.module.js:
   };
   var HALTER = {
     standfuss: ["Standfuß", "zum Hinstellen"],
-    leuchtsockel: ["Leuchtsockel", "mit Mulde für LED-Teelichter bis Ø 40 mm"],
-    bogenfuss_licht: ["Bogenfuß mit Licht", "mit Mulde für ein LED-Teelicht bis Ø 40 mm"],
+    leuchtsockel: ["Leuchtsockel", "mit LED-Teelichtern bis Ø 40 mm"],
+    bogenfuss_licht: ["Bogenfuß mit Licht", "mit LED-Teelichtern bis Ø 40 mm"],
     bogenfuss: ["Bogenfuß", "zum Hinstellen"],
-    lampensockel: ["Lampensockel", "mit Mulde für LED-Teelichter bis Ø 40 mm"],
+    lampensockel: ["Lampensockel", "mit LED-Teelichtern bis Ø 40 mm"],
     keine: ["Ohne Halterung", "nur das Leuchtbild"]
   };
   var FORMS = { flach: "Flach", bogen: "Gebogen", zylinder: "Lampe" };
+  var WITH_LIGHT = ["leuchtsockel", "bogenfuss_licht", "lampensockel"];
   var S = {
     p: null,
     size: "M",
@@ -9260,7 +9345,9 @@ three/build/three.module.js:
     model: null,
     holderCache: /* @__PURE__ */ new Map(),
     light: { on: true, source: "tealight", color: "warm", exposure: 1 },
-    busy: false
+    busy: false,
+    phase: "gestalten"
+    // 'gestalten' (Foto, Form, Größe, Halterung) oder 'ansehen' (3D-Modell, Wunsch, Auftrag abschicken)
   };
   var cm = (mm) => fmtNum(mm / 10, Math.abs(mm / 10 - Math.round(mm / 10)) < 0.05 ? 0 : 1);
   function sizeValue(shape, key) {
@@ -9277,6 +9364,7 @@ three/build/three.module.js:
   }
   function applySize() {
     S.p = sized(S.p, S.size);
+    fixLights();
   }
   function setGraySource(gray, name, dataURL, photo = null) {
     S.gray0 = downscale(gray);
@@ -9376,10 +9464,9 @@ three/build/three.module.js:
     const hs = Object.keys(HOLDERS[p.shape]);
     $("#halter").innerHTML = hs.map((k) => {
       const [name, sub] = HALTER[k] || [HOLDERS[p.shape][k], ""];
-      const n = k === p.holder && S.model ? S.model.lights.length : 0;
-      const extra = n > 1 ? ` – ${n} Teelichter` : "";
-      return `<button type="button" class="opt" data-v="${k}" aria-pressed="${k === p.holder}"><span>${esc2(name)}<small>${esc2(sub + extra)}</small></span></button>`;
+      return `<button type="button" class="opt" data-v="${k}" aria-pressed="${k === p.holder}"><span>${esc2(name)}<small>${esc2(sub)}</small></span></button>`;
     }).join("");
+    renderLights();
     $("#halter-farbe").hidden = p.holder === "keine";
     const col = COLORS.find((c) => c.hex.toUpperCase() === p.holderColor.toUpperCase()) || COLORS[0];
     $("#farbe-name").textContent = col.label;
@@ -9388,11 +9475,41 @@ three/build/three.module.js:
     $("#fuss-was").textContent = `${p.shape === "flach" ? (CONTOURS[p.contour] || "").replace(" (Fenster)", "") : FORMS[p.shape]}, ${dimsText(p)}`;
     $("#fuss-wo").textContent = p.holder === "keine" ? "ohne Halterung" : `${HALTER[p.holder][0]} in ${col.label}`;
   }
+  function renderLights() {
+    const p = S.p;
+    const opt = WITH_LIGHT.includes(p.holder) ? lightOptions(p) : null;
+    $("#teelichter").hidden = !opt;
+    if (!opt) return;
+    const eff = p.lights || opt.auto;
+    $("#tl-opts").innerHTML = [1, 2, 3, 4].map((n) => {
+      const ok = !!opt.ok[n];
+      const note = n === opt.auto ? "empfohlen" : ok ? "" : "passt nicht";
+      return `<button type="button" class="opt" data-v="${n}" aria-pressed="${n === eff}"${ok ? "" : ` disabled title="${esc2(opt.why[n] || "")}"`}>${n}<small>${note || "&nbsp;"}</small></button>`;
+    }).join("");
+    let h;
+    if (!eff) h = "Bitte wählen Sie, wie viele Teelichter in den Sockel sollen.";
+    else if (p.shape === "flach" && opt.len && opt.len[eff] > opt.len0 + 0.5) h = `Mit ${eff} Teelichtern wird der Sockel ${cm(opt.len[eff])} cm lang – breiter als das Bild.`;
+    else if (eff < opt.auto) h = "Weniger als empfohlen: Das Bild leuchtet schwächer.";
+    else if (eff > opt.auto) h = "Mehr als empfohlen: Das Bild leuchtet heller.";
+    else h = "Unsere Empfehlung für diese Größe." + ([2, 3, 4].some((n) => n > eff && opt.ok[n]) ? " Mehr Teelichter leuchten heller." : "");
+    const zu = [1, 2, 3, 4].find((n) => !opt.ok[n]);
+    if (zu && opt.why[zu]) h += " " + opt.why[zu];
+    $("#tl-hint").textContent = h;
+  }
+  function fixLights() {
+    const p = S.p;
+    if (!p.lights || !WITH_LIGHT.includes(p.holder)) return;
+    const opt = lightOptions(p);
+    if (opt && !opt.ok[p.lights]) {
+      toast(`${opt.why[p.lights] || "So viele Teelichter passen hier nicht."} Wir nehmen die Empfehlung (${opt.auto || "keines"}).`, 6e3);
+      S.p.lights = 0;
+    }
+  }
   function store() {
     clearTimeout(store.t);
     store.t = setTimeout(() => {
       try {
-        localStorage.setItem(STORE, JSON.stringify({ shape: S.p.shape, contour: S.p.contour, holder: S.p.holder, holderColor: S.p.holderColor, size: S.size }));
+        localStorage.setItem(STORE, JSON.stringify({ shape: S.p.shape, contour: S.p.contour, holder: S.p.holder, holderColor: S.p.holderColor, lights: S.p.lights, size: S.size }));
       } catch (e) {
       }
     }, 300);
@@ -9402,7 +9519,7 @@ three/build/three.module.js:
     try {
       const s = JSON.parse(localStorage.getItem(STORE) || "null");
       if (s) {
-        p = { ...p, shape: s.shape, contour: s.contour, holder: s.holder };
+        p = { ...p, shape: s.shape, contour: s.contour, holder: s.holder, lights: s.lights || 0 };
         const c = COLORS.find((x2) => x2.hex === s.holderColor);
         if (c) {
           p.holderColor = c.hex;
@@ -9428,11 +9545,41 @@ three/build/three.module.js:
       ["Halterung", halter]
     ];
   }
-  async function submit() {
+  function showPhase() {
+    const ansehen = S.phase === "ansehen";
+    document.body.classList.toggle("phase-pruefen", ansehen);
+    $("#gestalten").hidden = ansehen;
+    $("#pruefen").hidden = !ansehen;
+    $("#btn-zurueck").hidden = !ansehen;
+    $("#btn-weiter").textContent = ansehen ? "Auftrag abschicken" : "Weiter zur 3D-Ansicht";
+    if (ansehen) {
+      renderSummary($("#zusammenfassung"), summary(S.p, S.model));
+      $("#pruefen").scrollTop = 0;
+      if (window.matchMedia("(max-width: 980px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+  async function toView() {
     if (S.busy) return;
     if (!S.srcPhoto) {
       toast("Bitte laden Sie zuerst Ihr Foto.", 5e3);
       $("#s-foto").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    for (let i2 = 0; i2 < 100 && (pending || running); i2++) await new Promise((r) => setTimeout(r, 50));
+    S.phase = "ansehen";
+    showPhase();
+    setLight(true);
+    S.viewer.frame();
+  }
+  function toDesign() {
+    S.phase = "gestalten";
+    showPhase();
+    setTimeout(() => drawCrop($("#crop"), S, { bg: "#1d2230" }), 30);
+  }
+  async function submit() {
+    if (S.busy) return;
+    if (S.phase !== "ansehen" || !S.srcPhoto) {
+      await toView();
       return;
     }
     S.busy = true;
@@ -9455,7 +9602,7 @@ three/build/three.module.js:
       const pkg = packOrder(info, { mf, mfName: `${nummer}_Lithophanie.3mf`, json, png });
       download(pkg.bytes, pkg.name);
       busy(null);
-      showDone(info, png, pkg.name);
+      showDone(info, png, pkg.name, toDesign);
     } catch (e) {
       console.error(e);
       toast(`Der Auftrag ließ sich nicht abschicken (${e.message || e}).`, 9e3, true);
@@ -9508,6 +9655,7 @@ three/build/three.module.js:
       if (!b || b.dataset.v === S.p.shape) return;
       S.p.shape = b.dataset.v;
       S.p.holder = Object.keys(HOLDERS[S.p.shape])[0];
+      S.p.lights = 0;
       applySize();
       schedule({ model: true, frame: true });
     });
@@ -9530,7 +9678,16 @@ three/build/three.module.js:
       if (!b) return;
       S.p.holder = b.dataset.v;
       S.p = normalize(S.p);
+      fixLights();
       schedule({ model: true, frame: true });
+    });
+    $("#tl-opts").addEventListener("click", (e) => {
+      const b = e.target.closest(".opt");
+      if (!b || b.disabled) return;
+      S.p.lights = Number(b.dataset.v);
+      S.p = normalize(S.p);
+      renderLights();
+      schedule({ model: true });
     });
     $("#farben").innerHTML = COLORS.map((c) => `<button type="button" class="swatch" data-hex="${c.hex}" title="${c.label}" aria-label="${c.label}" style="--c:${c.hex}"></button>`).join("");
     $("#farben").addEventListener("click", (e) => {
@@ -9550,7 +9707,17 @@ three/build/three.module.js:
     $("#licht").addEventListener("click", () => setLight(!S.light.on));
     $("#view3d").addEventListener("pointerdown", () => $("#hinweis").classList.add("weg"), { once: true });
     $("#vorn").addEventListener("click", () => S.viewer.front());
-    $("#btn-senden").addEventListener("click", submit);
+    $("#btn-weiter").addEventListener("click", () => S.phase === "ansehen" ? submit() : toView());
+    $("#btn-zurueck").addEventListener("click", toDesign);
+    $("#zurueck-oben").addEventListener("click", toDesign);
+    const zoom = (f) => {
+      if (S.viewer.camera) {
+        zoomCamera(S.viewer.camera, S.viewer.controls, f);
+        S.viewer.request();
+      }
+    };
+    $("#zoom-rein").addEventListener("click", () => zoom(0.8));
+    $("#zoom-raus").addEventListener("click", () => zoom(1.25));
     bindWishCounter($("#wunsch"), $("#wunsch-n"));
     bindBusy();
     window.addEventListener("resize", () => drawCrop($("#crop"), S, { bg: "#1d2230" }));
@@ -9581,7 +9748,8 @@ three/build/three.module.js:
     S.viewer.setLight(S.light);
     schedule({ image: true, model: true, frame: true });
     busy(null);
-    window.__kunde = { S, submit, loadPhoto, setLight };
+    showPhase();
+    window.__kunde = { S, submit, toView, toDesign, loadPhoto, setLight };
   }
   window.addEventListener("DOMContentLoaded", main);
 })();
