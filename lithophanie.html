@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lithophanie gestalten · 3D-Druckservice Rostock</title>
 <meta name="description" content="Ihr Foto als Leuchtbild: Foto laden, Form, Größe und Halterung wählen, im Licht ansehen und den Auftrag abschicken.">
-<!-- Kundenversion 2.0 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
+<!-- Kundenversion 2.1 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
      und die Schriften Fira Sans, Archivo Black (SIL OFL 1.1) – Lizenztexte in LIZENZEN.txt.
      Quellcode: github.com/fbw159/Generator_3D-Shop, Ordner quellcode/kunde. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230a2989%22%2F%3E%3Cpath%20d%3D%22M19.6%208.4%2028%205.6v6.4z%22%20fill%3D%22%23ffb44a%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M13.1%2012h5.8l1.7%2014H11.4z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M12.4%2017.6h7.2M11.9%2022h8.2%22%20stroke%3D%22%230a2989%22%20stroke-width%3D%221.7%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%228%22%20width%3D%226%22%20height%3D%223.6%22%20rx%3D%22.6%22%20fill%3D%22%23ffb44a%22%2F%3E%3Cpath%20d%3D%22M12.2%208%2016%205l3.8%203z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2027.2h18%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -6632,20 +6632,60 @@ three/build/three.module.js:
     // Anzahl Teelichter (0 = automatisch)
     overhang: 60,
     // Überhang des Reliefs beim stehenden Druck höchstens 60° (0 = aus)
+    fill: "waende",
+    // Innenaufbau der Lithophanie: 'waende' (nur Wände) oder 'fuellung' (2 Wände + 100 % Füllung)
     lithoColor: "#FFFFFF",
     lithoColorName: "Weiss",
     holderColor: "#0A2989",
     holderColorName: "Marineblau",
     image: { zoom: 1, panX: 0, panY: 0, rotate: 0, mirror: false, auto: true, brightness: 0, contrast: 0, gamma: 1, smooth: 0, sharpen: 0, invert: false }
   };
-  var LITHO_SETTINGS = {
-    layer_height: "0.12",
-    sparse_infill_density: "100%",
-    sparse_infill_pattern: "zig-zag",
-    wall_generator: "arachne",
-    seam_position: "back",
-    brim_type: "outer_only",
-    brim_width: "5"
+  var FILL_MODES = { waende: "Nur Wände (empfohlen)", fuellung: "2 Wände + 100 % Füllung" };
+  var SLOWDOWN = { startH: 100, endH: 200, startV: 180, endV: 45, startA: 4e3, endA: 1e3 };
+  var WALL_W = 0.42;
+  var BRIM = 5;
+  var BRIM_WIDE = 8;
+  var TALL = 150;
+  var both = (v) => `${v},${v}`;
+  function lithoPrint(p, size) {
+    const flat = p.shape === "flach";
+    const tall = flat && size[2] > TALL;
+    const narrow = flat && p.contour === "herz" && p.holder === "keine";
+    const foot = Math.max(size[0], size[1]);
+    const brim = Math.max(BRIM, Math.min(tall || narrow ? BRIM_WIDE : BRIM, Math.floor((BED - 4 - foot) / 2)));
+    const walls = p.fill === "fuellung" ? 2 : Math.min(12, Math.max(3, Math.ceil(p.frameT / (2 * WALL_W) - 1e-9)));
+    const slowdown = p.shape !== "zylinder" && size[2] > SLOWDOWN.startH;
+    const settings = {
+      layer_height: "0.12",
+      wall_loops: String(walls),
+      sparse_infill_density: "100%",
+      sparse_infill_pattern: "zig-zag",
+      wall_generator: "arachne",
+      seam_position: "back",
+      brim_type: "outer_only",
+      brim_width: String(brim)
+    };
+    if (slowdown) {
+      Object.assign(settings, {
+        enable_height_slowdown: both(1),
+        slowdown_start_height: both(SLOWDOWN.startH),
+        slowdown_start_speed: both(SLOWDOWN.startV),
+        slowdown_start_acc: both(SLOWDOWN.startA),
+        slowdown_end_height: both(SLOWDOWN.endH),
+        slowdown_end_speed: both(SLOWDOWN.endV),
+        slowdown_end_acc: both(SLOWDOWN.endA)
+      });
+    }
+    return { settings, walls, brim, slowdown, tall };
+  }
+  var HOLDER_SETTINGS = {
+    layer_height: "0.2",
+    outer_wall_speed: "200,350",
+    inner_wall_speed: "300,400",
+    sparse_infill_speed: "270,370",
+    internal_solid_infill_speed: "250,350",
+    top_surface_speed: "200,300",
+    gap_infill_speed: "250,250"
   };
   var HOLDER_OK = (shape, holder) => !!(HOLDERS[shape] && HOLDERS[shape][holder]);
   function normalize(p0) {
@@ -6696,6 +6736,7 @@ three/build/three.module.js:
     p.eyelet = !!p.eyelet;
     p.topRing = !!p.topRing;
     p.seamBar = !!p.seamBar;
+    p.fill = FILL_MODES[p.fill] ? p.fill : DEFAULTS.fill;
     const im = p.image;
     const inum = (k, lo, hi) => {
       let v = toNum(im[k]);
@@ -7071,15 +7112,16 @@ three/build/three.module.js:
     for (const h of holderParts) parts.push({ ...h, filament: 2 });
     const vol = volume(litho);
     const size = [lb[3] - lb[0], lb[4] - lb[1], lb[5] - lb[2]];
-    if (size[0] > BED - 10 || size[1] > BED - 10) warnings.push(`Die Lithophanie ist mit ${fmt(Math.max(size[0], size[1]))} mm zu breit für die Druckplatte (256 mm, davon 5 mm Rand je Seite).`);
+    const print = lithoPrint(p, size);
+    if (size[0] > BED - 2 * print.brim || size[1] > BED - 2 * print.brim) warnings.push(`Die Lithophanie ist mit ${fmt(Math.max(size[0], size[1]))} mm zu breit für die Druckplatte (256 mm, davon ${print.brim} mm Rand je Seite).`);
     if (size[2] > MAX_H) warnings.push(`Die Lithophanie ist ${fmt(size[2])} mm hoch – der P1S druckt höchstens 250 mm.`);
     for (const h of holderParts) {
       const s = h.info.size;
       if (s[0] > BED - 4 || s[1] > BED - 4) warnings.push(`${h.name.replace(/_/g, " ").replace("Standfuss", "Standfuß").replace("Bogenfuss", "Bogenfuß")} ist mit ${fmt(Math.max(s[0], s[1]))} mm zu groß für die Druckplatte (256 mm).`);
     }
     const ratio = size[2] / Math.max(1e-6, Math.min(size[0], size[1]));
-    if (L.kind === "flach" && size[2] > 150) warnings.push("Hohe flache Lithophanien können beim stehenden Druck schwingen: langsamer drucken oder Rand (Brim) verbreitern.");
-    if (L.kind === "flach" && p.contour === "herz" && p.holder === "keine") warnings.push("Das Herz steht beim Druck auf einer schmalen Kante – Rand (Brim) ist in der Projektdatei eingestellt.");
+    if (print.tall) warnings.push(`Hohe flache Lithophanie: Damit sie beim stehenden Druck nicht schwingt, hat die Projektdatei ${print.brim} mm Rand (Brim) und druckt ab ${SLOWDOWN.startH / 10} cm Höhe langsamer (ab ${SLOWDOWN.endH / 10} cm höchstens ${SLOWDOWN.endV} mm/s) – der Druck dauert dadurch länger.`);
+    if (L.kind === "flach" && p.contour === "herz" && p.holder === "keine") warnings.push(`Das Herz steht beim Druck auf einer schmalen Kante – in der Projektdatei sind ${print.brim} mm Rand (Brim) eingestellt.`);
     const info = {
       kind: L.kind,
       res,
@@ -7087,6 +7129,7 @@ three/build/three.module.js:
       volume: vol,
       grams: vol / 1e3 * DENSITY_PLA,
       tris: litho.idx.length / 3,
+      print,
       slotDepth: L.slotDepth,
       imageRect: L.imageRect,
       domain: L.domain,
@@ -7111,13 +7154,14 @@ three/build/three.module.js:
   function platesOf(model) {
     const lit = model.parts.find((q) => q.key === "litho");
     const hold = model.parts.filter((q) => q.key !== "litho");
-    const plates = [{ name: "Lithophanie (stehend)", objects: [{ name: model.p.name || "Lithophanie", parts: [{ name: "Lithophanie", mesh: lit.mesh, filament: 1 }], settings: LITHO_SETTINGS }] }];
+    const settings = (model.info.print || lithoPrint(model.p, model.info.size)).settings;
+    const plates = [{ name: "Lithophanie (stehend)", objects: [{ name: model.p.name || "Lithophanie", parts: [{ name: "Lithophanie", mesh: lit.mesh, filament: 1 }], settings }] }];
     const GAP = 8, FREE = BED - 4;
     let cur = null, used = 0;
     for (const h of hold) {
       const b = bbox(h.mesh.pos);
       const w = b[3] - b[0];
-      const obj = { name: h.name, parts: [{ name: h.name, mesh: h.mesh, filament: 2 }], settings: {} };
+      const obj = { name: h.name, parts: [{ name: h.name, mesh: h.mesh, filament: 2 }], settings: { ...HOLDER_SETTINGS } };
       if (cur && used + GAP + w <= FREE) {
         cur.objects.push(obj);
         used += GAP + w;
@@ -7928,10 +7972,10 @@ three/build/three.module.js:
   };
 
   // lithophanie/src/core/export3mf.js
-  var APP_VERSION = "02.00.03.54";
+  var APP_VERSION = "02.02.00.85";
   var PRINTER = "Bambu Lab P1S 0.4 nozzle";
   var PRINTER_MODEL = "Bambu Lab P1S";
-  var PROCESS = "0.20mm Standard @BBL X1C";
+  var PROCESS = "0.12mm High Quality @BBL X1C";
   var BED3 = 256;
   var PLATE_STRIDE = BED3 * 1.2;
   var TOWER_POS = [200, 215];
@@ -9239,7 +9283,7 @@ three/build/three.module.js:
 
   // kunde/auftrag.js
   var SHOP = "3D-Druckservice Rostock";
-  var KUNDEN_VERSION = "2.0";
+  var KUNDEN_VERSION = "2.1";
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => Array.from(document.querySelectorAll(s));
   var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -9293,7 +9337,7 @@ three/build/three.module.js:
       zusammenfassung: rows
     };
   }
-  function readme(info, files, credits) {
+  function readme(info, files, credits, drucken) {
     const L = [];
     const when = new Date(info.eingang).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     L.push(`Auftrag ${info.nummer} – ${info.produkt}`);
@@ -9310,6 +9354,11 @@ three/build/three.module.js:
     const w = Math.max(...files.map((f) => f[0].length)) + 2;
     for (const [n, what] of files) L.push(`  ${n.padEnd(w)}${what}`);
     L.push("");
+    if (drucken && drucken.length) {
+      L.push("Drucken:");
+      for (const d of drucken) L.push("  " + d);
+      L.push("");
+    }
     L.push("Bearbeiten: Im Generator 3D-Shop (interne Fassung) oben links „Auftrag öffnen“ wählen und diese");
     L.push("ZIP-Datei oder auftrag.json laden. Der passende Generator öffnet sich mit allen Einstellungen,");
     L.push("der Wunsch steht oben in der Seitenleiste.");
@@ -9322,7 +9371,7 @@ three/build/three.module.js:
   }
   function packOrder(info, parts) {
     const files = [
-      [parts.mfName, "druckfertiges Projekt für Bambu Studio (P1S, Filamente und Platten vorbelegt)"],
+      [parts.mfName, parts.mfWhat || "druckfertiges Projekt für Bambu Studio (P1S, Filamente und Platten vorbelegt)"],
       ["auftrag.json", "alle Einstellungen und Daten – im Generator 3D-Shop mit „Auftrag öffnen“ laden"]
     ];
     if (parts.png) files.push(["vorschau.png", "Ansicht des Produkts (gerendert)"]);
@@ -9330,7 +9379,7 @@ three/build/three.module.js:
     const z = {
       [parts.mfName]: [parts.mf, { level: 0 }],
       "auftrag.json": strToU8(parts.json),
-      "LIESMICH.txt": strToU8(readme(info, files, parts.credits))
+      "LIESMICH.txt": strToU8(readme(info, files, parts.credits, parts.drucken))
     };
     if (parts.png) z["vorschau.png"] = [parts.png, { level: 0 }];
     return { bytes: zipSync(z, { level: 6 }), name: `Auftrag_${info.nummer}.zip` };
@@ -9750,6 +9799,17 @@ three/build/three.module.js:
     showPhase();
     setTimeout(() => drawCrop($("#crop"), S, { bg: "#1d2230" }), 30);
   }
+  function druckZeilen(model) {
+    const pr = model.info.print;
+    const out = [
+      "Projektdatei in Bambu Studio mit Datei > Projekt öffnen laden (nicht importieren) -",
+      "alle Druckeinstellungen sind hinterlegt, nichts anpassen.",
+      `Platte 1: Lithophanie stehend in weißem PLA, Prozess „0.12mm High Quality“, nur Wände (${pr.walls} je Seite), ${pr.brim} mm Rand` + (pr.slowdown ? `, ab ${SLOWDOWN.startH / 10} cm Höhe langsamer.` : ".")
+    ];
+    if (model.parts.length > 1) out.push("Halterung auf eigener Platte in der gewählten Farbe, 0,20 mm im Standard-Tempo.");
+    out.push("Bei langen Drucken den oberen Glasdeckel abnehmen (Wärmestau im Gehäuse).");
+    return out;
+  }
   async function submit() {
     if (S.busy) return;
     if (S.phase !== "ansehen" || !S.srcPhoto) {
@@ -9773,7 +9833,14 @@ three/build/three.module.js:
       if (!was) setLight(false);
       const info = orderInfo(nummer, "Lithophanie", $("#wunsch").value, summary(p, model));
       const json = JSON.stringify(settingsData(p, S.srcName, S.srcDataURL, info), null, 1);
-      const pkg = packOrder(info, { mf, mfName: `${nummer}_Lithophanie.3mf`, json, png });
+      const pkg = packOrder(info, {
+        mf,
+        mfName: `${nummer}_Lithophanie.3mf`,
+        json,
+        png,
+        mfWhat: "druckfertiges Projekt für Bambu Studio (P1S, Filamente, Platten und alle Druckeinstellungen vorbelegt)",
+        drucken: druckZeilen(model)
+      });
       download(pkg.bytes, pkg.name);
       busy(null);
       showDone(info, png, pkg.name, toDesign);
