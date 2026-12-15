@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lithophanie gestalten · 3D-Druckservice Rostock</title>
 <meta name="description" content="Ihr Foto als Leuchtbild: Foto laden, Form, Größe und Halterung wählen, im Licht ansehen und den Auftrag abschicken.">
-<!-- Kundenversion 2.2 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
+<!-- Kundenversion 2.3 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
      und die Schriften Fira Sans, Archivo Black (SIL OFL 1.1) – Lizenztexte in LIZENZEN.txt.
      Quellcode: github.com/fbw159/Generator_3D-Shop, Ordner quellcode/kunde. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230a2989%22%2F%3E%3Cpath%20d%3D%22M19.6%208.4%2028%205.6v6.4z%22%20fill%3D%22%23ffb44a%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M13.1%2012h5.8l1.7%2014H11.4z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M12.4%2017.6h7.2M11.9%2022h8.2%22%20stroke%3D%22%230a2989%22%20stroke-width%3D%221.7%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%228%22%20width%3D%226%22%20height%3D%223.6%22%20rx%3D%22.6%22%20fill%3D%22%23ffb44a%22%2F%3E%3Cpath%20d%3D%22M12.2%208%2016%205l3.8%203z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2027.2h18%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -95,6 +95,10 @@ textarea.input { height: auto; min-height: 104px; padding: 10px 12px; resize: ve
 .row > .input { flex: 1; min-width: 0; }
 .hint { margin: 8px 0 0; color: var(--ink-2); font-size: 13.5px; }
 .hint:empty { display: none; }
+/* Haken (Ja/Nein-Feld) mit großer Tippfläche; 16 px Schrift, damit das iPhone nicht hineinzoomt */
+.haken { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 0; font-size: 15px; font-weight: 500; cursor: pointer; }
+.haken input { flex: none; width: 22px; height: 22px; margin: 0; font-size: 16px; accent-color: var(--marine); cursor: pointer; }
+.haken small { margin-left: 2px; color: var(--ink-3); font-size: 13.5px; font-weight: 400; white-space: nowrap; }
 .count { float: right; color: var(--ink-3); font-size: 12.5px; font-weight: 400; }
 
 /* Auswahl als Kacheln (aria-pressed) */
@@ -9283,7 +9287,7 @@ three/build/three.module.js:
 
   // kunde/auftrag.js
   var SHOP = "3D-Druckservice Rostock";
-  var KUNDEN_VERSION = "2.2";
+  var KUNDEN_VERSION = "2.3";
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => Array.from(document.querySelectorAll(s));
   var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -9318,6 +9322,42 @@ three/build/three.module.js:
     toastTimer = setTimeout(() => {
       el.hidden = true;
     }, ms);
+  }
+  var MEMORY_RE = /out of memory|\boom\b|bad_alloc|cannot enlarge memory|maximum memory|allocation failed|cannot allocate|out of bounds memory|memory access out of bounds|invalid array length|invalid string length|fehler im rechenprozess/i;
+  function isMemoryError(e) {
+    if (!e || e.name === "AbortError") return false;
+    const msg = String(e.message != null ? e.message : e).trim();
+    return e.name === "RuntimeError" || MEMORY_RE.test(msg) || /^\d+$/.test(msg);
+  }
+  function runStart(key, what = {}) {
+    try {
+      localStorage.setItem(key, JSON.stringify({ t: Date.now(), ...what }));
+    } catch (e) {
+    }
+  }
+  function runEnd(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+    }
+  }
+  function runCrashed(key, maxAgeH = 12) {
+    let v = null;
+    try {
+      v = JSON.parse(localStorage.getItem(key) || "null");
+    } catch (e) {
+      v = null;
+    }
+    runEnd(key);
+    if (!v || !v.t || Date.now() - v.t > maxAgeH * 36e5 || Date.now() < v.t) return null;
+    return v;
+  }
+  function watchRuns(key, running2) {
+    window.addEventListener("pagehide", () => runEnd(key));
+    window.addEventListener("pageshow", (e) => {
+      const r = e.persisted && running2();
+      if (r) runStart(key, r);
+    });
   }
   var B32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   function orderNumber(prefix, d = /* @__PURE__ */ new Date()) {
@@ -9532,6 +9572,8 @@ three/build/three.module.js:
 
   // kunde/lithophanie.js
   var STORE = "kunde.lithophanie.v1";
+  var RUN = "kunde.lithophanie.laeuft";
+  var MEM_TIPP = "Bitte wählen Sie eine kleinere Größe oder öffnen Sie die Seite an einem PC.";
   var SIZES = {
     flach: [["S", "Klein", 100], ["M", "Mittel", 130], ["L", "Groß", 170]],
     // Breite
@@ -9640,6 +9682,7 @@ three/build/three.module.js:
     const k = pending;
     pending = null;
     running = true;
+    runStart(RUN, { size: S.size });
     try {
       if (k.image) {
         S.gray = adjustImage(S.gray0, S.p.image);
@@ -9657,8 +9700,10 @@ three/build/three.module.js:
       }
     } catch (e) {
       console.error(e);
-      toast("Die Vorschau ließ sich nicht berechnen: " + e.message, 8e3, true);
+      if (isMemoryError(e)) toast(`Für diese Größe reicht der Arbeitsspeicher dieses Geräts nicht. ${MEM_TIPP}`, 15e3, true);
+      else toast("Die Vorschau ließ sich nicht berechnen: " + e.message, 8e3, true);
     }
+    runEnd(RUN);
     running = false;
     if (pending) requestAnimationFrame(run);
   }
@@ -9818,6 +9863,7 @@ three/build/three.module.js:
     }
     S.busy = true;
     const title = "Auftrag wird abgeschickt";
+    runStart(RUN, { size: S.size });
     try {
       busy(title, "Lithophanie in Druckauflösung berechnen …", 0.15, null);
       await tick();
@@ -9846,8 +9892,10 @@ three/build/three.module.js:
       showDone(info, png, pkg.name, toDesign);
     } catch (e) {
       console.error(e);
-      toast(`Der Auftrag ließ sich nicht abschicken (${e.message || e}).`, 9e3, true);
+      if (isMemoryError(e)) toast(`Für diese Größe reicht der Arbeitsspeicher dieses Geräts nicht. ${MEM_TIPP}`, 15e3, true);
+      else toast(`Der Auftrag ließ sich nicht abschicken (${e.message || e}).`, 9e3, true);
     } finally {
+      runEnd(RUN);
       S.busy = false;
       busy(null);
     }
@@ -9990,6 +10038,8 @@ three/build/three.module.js:
     schedule({ image: true, model: true, frame: true });
     busy(null);
     showPhase();
+    watchRuns(RUN, () => running || S.busy ? { size: S.size } : null);
+    if (runCrashed(RUN)) toast(`Die letzte Berechnung ist nicht fertig geworden – vermutlich hat der Arbeitsspeicher dieses Geräts nicht gereicht. ${MEM_TIPP}`, 2e4, true);
     window.__kunde = { S, submit, toView, toDesign, loadPhoto, setLight };
   }
   window.addEventListener("DOMContentLoaded", main);
