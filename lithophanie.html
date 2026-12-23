@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lithophanie gestalten · 3D-Druckservice Rostock</title>
 <meta name="description" content="Ihr Foto als Leuchtbild: Foto laden, Form, Größe und Halterung wählen, im Licht ansehen und den Auftrag abschicken.">
-<!-- Kundenversion 3.8 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
+<!-- Kundenversion 3.9 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
      und die Schriften Fira Sans, Archivo Black (SIL OFL 1.1) – Lizenztexte in LIZENZEN.txt.
      Quellcode: github.com/fbw159/Generator_3D-Shop, Ordner quellcode/kunde. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230a2989%22%2F%3E%3Cpath%20d%3D%22M19.6%208.4%2028%205.6v6.4z%22%20fill%3D%22%23ffb44a%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M13.1%2012h5.8l1.7%2014H11.4z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M12.4%2017.6h7.2M11.9%2022h8.2%22%20stroke%3D%22%230a2989%22%20stroke-width%3D%221.7%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%228%22%20width%3D%226%22%20height%3D%223.6%22%20rx%3D%22.6%22%20fill%3D%22%23ffb44a%22%2F%3E%3Cpath%20d%3D%22M12.2%208%2016%205l3.8%203z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2027.2h18%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -95,6 +95,11 @@ textarea.input { height: auto; min-height: 104px; padding: 10px 12px; resize: ve
 .row > .input { flex: 1; min-width: 0; }
 .hint { margin: 8px 0 0; color: var(--ink-2); font-size: 13.5px; }
 .hint:empty { display: none; }
+/* Quellen der Kartendaten unter der 3D-Ansicht (Kundenversion) */
+.quellen { margin: 14px 0 0; color: var(--ink-2); font-size: 12.5px; }
+.quellen summary { cursor: pointer; }
+.quellen ul { margin: 6px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+.quellen li + li { margin-top: 4px; }
 /* Haken (Ja/Nein-Feld) mit großer Tippfläche; 16 px Schrift, damit das iPhone nicht hineinzoomt */
 .haken { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 0; font-size: 15px; font-weight: 500; cursor: pointer; }
 .haken input { flex: none; width: 22px; height: 22px; margin: 0; font-size: 16px; accent-color: var(--marine); cursor: pointer; }
@@ -4912,7 +4917,7 @@ three/build/three.module.js:
     return null;
   }
 
-  // ../../work/repo/quellcode/node_modules/earcut/src/earcut.js
+  // node_modules/earcut/src/earcut.js
   var steiners = /* @__PURE__ */ new Set();
   var filteredOut = false;
   function earcut(data, holeIndices, dim = 2) {
@@ -9734,7 +9739,7 @@ three/build/three.module.js:
     return d;
   }
 
-  // ../../work/repo/quellcode/node_modules/fflate/esm/browser.js
+  // node_modules/fflate/esm/browser.js
   var u8 = Uint8Array;
   var u16 = Uint16Array;
   var i32 = Int32Array;
@@ -10442,7 +10447,7 @@ three/build/three.module.js:
 
   // kunde/auftrag.js
   var SHOP = "3D-Druckservice Rostock";
-  var KUNDEN_VERSION = "3.8";
+  var KUNDEN_VERSION = "3.9";
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => Array.from(document.querySelectorAll(s));
   var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -10532,7 +10537,7 @@ three/build/three.module.js:
       zusammenfassung: rows
     };
   }
-  function readme(info, files, credits, drucken) {
+  function readme(info, files, credits, drucken, hinweise) {
     const L = [];
     const when = new Date(info.eingang).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     L.push(`Auftrag ${info.nummer} – ${info.produkt}`);
@@ -10552,6 +10557,11 @@ three/build/three.module.js:
     if (drucken && drucken.length) {
       L.push("Drucken:");
       for (const d of drucken) L.push("  " + d);
+      L.push("");
+    }
+    if (hinweise && hinweise.length) {
+      L.push("Vor dem Druck beachten:");
+      for (const h of hinweise) L.push("  " + h);
       L.push("");
     }
     L.push("Bearbeiten: Im Generator 3D-Shop (interne Fassung) oben links „Auftrag öffnen“ wählen und diese");
@@ -10575,7 +10585,7 @@ three/build/three.module.js:
     const z = {
       [parts.mfName]: [parts.mf, { level: 0 }],
       "auftrag.json": strToU8(parts.json),
-      "LIESMICH.txt": strToU8(readme(info, files, parts.credits, parts.drucken))
+      "LIESMICH.txt": strToU8(readme(info, files, parts.credits, parts.drucken, parts.hinweise))
     };
     if (parts.png) z["vorschau.png"] = [parts.png, { level: 0 }];
     return { bytes: zipSync(z, { level: 6 }), name: `Auftrag_${info.nummer}.zip` };
