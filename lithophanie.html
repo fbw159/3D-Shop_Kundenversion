@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lithophanie gestalten · 3D-Druckservice Rostock</title>
 <meta name="description" content="Ihr Foto als Leuchtbild: Foto laden, Form, Größe und Halterung wählen, im Licht ansehen und den Auftrag abschicken.">
-<!-- Kundenversion 3.10 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
+<!-- Kundenversion 3.11 des Generators 3D-Shop. Enthält three.js (MIT), Manifold (Apache-2.0), earcut (ISC), fflate (MIT)
      und die Schriften Fira Sans, Archivo Black (SIL OFL 1.1) – Lizenztexte in LIZENZEN.txt.
      Quellcode: github.com/fbw159/Generator_3D-Shop, Ordner quellcode/kunde. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%230a2989%22%2F%3E%3Cpath%20d%3D%22M19.6%208.4%2028%205.6v6.4z%22%20fill%3D%22%23ffb44a%22%20opacity%3D%22.5%22%2F%3E%3Cpath%20d%3D%22M13.1%2012h5.8l1.7%2014H11.4z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M12.4%2017.6h7.2M11.9%2022h8.2%22%20stroke%3D%22%230a2989%22%20stroke-width%3D%221.7%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%228%22%20width%3D%226%22%20height%3D%223.6%22%20rx%3D%22.6%22%20fill%3D%22%23ffb44a%22%2F%3E%3Cpath%20d%3D%22M12.2%208%2016%205l3.8%203z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2027.2h18%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -373,10 +373,10 @@ footer.fuss { max-width: 1120px; margin: 0 auto; padding: 26px 28px 34px; }
 
       <section class="step" id="s-form">
         <h2><span class="no">2</span>Form</h2>
-        <div class="opts" id="formen" style="--n:2">
+        <div class="opts" id="formen" style="--n:3">
           <button type="button" class="opt" data-v="flach"><svg viewBox="0 0 40 32" aria-hidden="true"><rect x="9" y="4" width="22" height="20" rx="1.5"/><path d="M6 28h28"/></svg>Flach</button>
           <button type="button" class="opt" data-v="bogen"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M6 10 Q20 0 34 10 V24 Q20 14 6 24Z"/><path d="M6 28h28"/></svg>Gebogen</button>
-          <button type="button" class="opt" data-v="zylinder" hidden><svg viewBox="0 0 40 32" aria-hidden="true"><ellipse cx="20" cy="6" rx="10" ry="3"/><path d="M10 6v18M30 6v18"/><path d="M10 24a10 3 0 0 0 20 0"/></svg>Lampe</button>
+          <button type="button" class="opt" data-v="zylinder"><svg viewBox="0 0 40 32" aria-hidden="true"><ellipse cx="20" cy="6" rx="10" ry="3"/><path d="M10 6v18M30 6v18"/><path d="M10 24a10 3 0 0 0 20 0"/></svg>Lampe</button>
         </div>
         <div class="opts" id="umrisse" style="--n:6">
           <button type="button" class="opt" data-v="rechteck" title="Rechteck" aria-label="Rechteck"><svg class="umriss" viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="18"/></svg></button>
@@ -10580,7 +10580,7 @@ three/build/three.module.js:
 
   // kunde/auftrag.js
   var SHOP = "3D-Druckservice Rostock";
-  var KUNDEN_VERSION = "3.10";
+  var KUNDEN_VERSION = "3.11";
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => Array.from(document.querySelectorAll(s));
   var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -10797,7 +10797,7 @@ three/build/three.module.js:
         beschreibung: "Ihr Leuchtbild aus einem Foto",
         wahl: "Foto",
         titel: "Lithophanie",
-        text: "Ihr Foto als Leuchtbild – flach oder gebogen. Im Gegenlicht erscheint das Motiv in feinen Graustufen.",
+        text: "Ihr Foto als Leuchtbild – flach, gebogen oder als kleine Lampe. Im Gegenlicht erscheint das Motiv in feinen Graustufen.",
         knopf: "Lithophanie gestalten"
       },
       intern: {
@@ -10939,8 +10939,8 @@ three/build/three.module.js:
     zylinder: [["S", "Klein", 80], ["M", "Mittel", 100], ["L", "Groß", 120]]
     // Durchmesser
   };
-  var RAHMEN_ZEIGEN = false;
-  var LAMPE_ZEIGEN = false;
+  var RAHMEN_ZEIGEN = true;
+  var LAMPE_ZEIGEN = true;
   var HALTER = {
     standfuss: ["Standfuß", "zum Hinstellen"],
     leuchtsockel: ["Leuchtsockel", "mit LED-Teelichtern bis Ø 40 mm"],
